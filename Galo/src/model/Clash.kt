@@ -30,10 +30,13 @@ fun Clash.exec(fx: ClashRun.()-> Game): ClashRun {
     return ClashRun(gs, name, side, fx() )
 }
 
+class NoChange: IllegalStateException("No changes")
+class NoGame(name: Name): IllegalStateException("game $name disappear")
+
 fun Clash.refresh() = exec {
-    gs.read(name).also {
-        check(it!=game){ "No changes" }
-    } ?: error("game $name disappear")
+    gs.slowRead(name).also {
+        if (it==game) throw NoChange()
+    } ?: throw NoGame(name)
 
 }
 
@@ -56,4 +59,9 @@ val Clash.canNew get() = this is ClashRun && side == when(game.state) {
 fun Clash.newBoard() = exec {
     check(canNew){ "cant new" }
     game.new().also { gs.update(name, it) }
+}
+
+fun GameStorage.slowRead(name: Name): Game? {
+    Thread.sleep(10000)
+    return read(name)
 }

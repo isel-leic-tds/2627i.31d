@@ -3,17 +3,18 @@ package gui
 import androidx.compose.foundation.layout.Row
 import androidx.compose.material.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.window.Window
+import androidx.compose.ui.window.WindowState
 import androidx.compose.ui.window.application
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.cancel
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
-import kotlin.concurrent.thread
+import kotlinx.coroutines.*
 import kotlin.time.Duration.Companion.seconds
 
 fun main()  = application{
-    Window(onCloseRequest = ::exitApplication) {
+    Window(
+        onCloseRequest = ::exitApplication,
+        state = WindowState(size = DpSize.Unspecified)
+    ) {
         val scope = rememberCoroutineScope()
         var job by remember { mutableStateOf<Job?>(null) }
         val clickable = job==null
